@@ -46,10 +46,10 @@ class UnsignedVarintSerializer(Serializer):
             raise ValueError('an integer is expected')
 
     def dump(self, value: Any, io: IO):
+        io.write(bytes((value,)))
         while value > 0x7F:
             io.write(bytes((value & 0x7F | 0x80,)))
             value >>= 7
-        io.write(bytes((value,)))
 
     def load(self, io: IO) -> Any:
         value = 0
