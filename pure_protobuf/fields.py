@@ -93,16 +93,6 @@ class RepeatedField(Field, ABC):
         for item in value:
             self.serializer.validate(item)
 
-    def load(self, wire_type: WireType, io: IO) -> Any:
-        # Protocol buffer parsers must be able to parse repeated fields
-        # that were compiled as packed as if they were not packed, and vice versa.
-        # See also: https://developers.google.com/protocol-buffers/docs/encoding#packed
-        if wire_type == WireType.BYTES:
-            return list(self.load_packed(bytes_serializer.load(io)))
-        if wire_type == self.serializer.wire_type:
-            return [self.serializer.load(io)]
-        raise ValueError(f'expected {self.serializer.wire_type} or {WireType.BYTES}, got {wire_type}')
-
     def load_packed(self, bytes_: bytes) -> Iterable[Any]:
         """
         Deserializes repeated values from a packed byte string.
