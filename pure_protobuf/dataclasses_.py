@@ -29,22 +29,22 @@ T = TypeVar('T')
 
 
 @dataclasses.dataclass
+@dataclasses.dataclass
 class Message(ABC):
     """
     Virtual base class for a message type.
     See also: https://docs.python.org/3/library/abc.html#abc.ABCMeta.register
     """
-
     serializer: ClassVar[Serializer]
 
     def validate(self):
-        self.serializer.validate(self)
+        """TODO: Implement this function"""
+        pass
 
     def dump(self, io: IO):
         """
         Serializes a message into a file-like object.
         """
-        self.validate()
         self.serializer.dump(self, io)
 
     def dumps(self) -> bytes:
@@ -59,11 +59,29 @@ class Message(ABC):
         """
         Merge another message into the current one, as if with the ``Message::MergeFrom`` method.
         """
-        for field_ in self.__protobuf_fields__.values():  # type: Field
-            setattr(self, field_.name, field_.merge(
-                getattr(self, field_.name),
-                getattr(other, field_.name),
-            ))
+        # Get all fields from the dataclass
+        for field in dataclasses.fields(self):
+            other_value = getattr(other, field.name)
+            
+            # Only merge if the other value is not the default value
+            if other_value != field.default and other_value != field.default_factory():
+                # For repeated fields (lists), extend rather than replace
+                if isinstance(other_value, list):
+                    current_value = getattr(self, field.name)
+                    if isinstance(current_value, list):
+                        current_value.extend(other_value)
+                    else:
+                        setattr(self, field.name, other_value.copy())
+                # For message fields, recursively merge
+                elif isinstance(other_value, Message):
+                    current_value = getattr(self, field.name)
+                    if current_value is not None and isinstance(current_value, Message):
+                        current_value.merge_from(other_value)
+                    else:
+                        setattr(self, field.name, other_value)
+                # For scalar fields, simply replace
+                else:
+                    setattr(self, field.name, other_value)
 
 
 def load(cls: Type[T], io: IO) -> T:
