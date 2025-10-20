@@ -176,7 +176,6 @@ def get_repeated(type_: Any) -> Tuple[bool, Any]:
     Extracts ``repeated`` modifier if present.
     """
     if getattr(type_, '__origin__', None) in (list, List, Iterable, abc.Iterable):
-        type_, = type_.__args__
         return True, type_
     else:
         return False, type_
