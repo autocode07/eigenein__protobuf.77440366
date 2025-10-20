@@ -39,7 +39,7 @@ class Field(Dumps, ABC):
         unsigned_varint_serializer.dump((self.number << 3) | self.wire_type, io)
 
     @abstractmethod
-    def load(self, wire_type: WireType, io: IO) -> Any:
+    def load(self, wire_type: WireType, io: IO) ->Any:
         """
         Deserializes a field value from a file-like object.
         Accepts received wire type.
