@@ -107,9 +107,6 @@ class RepeatedField(Field, ABC):
         """
         Deserializes repeated values from a packed byte string.
         """
-        with BytesIO(bytes_) as io:
-            while io.tell() < len(bytes_):
-                yield self.serializer.load(io)
 
     def merge(self, old_value: Any, new_value: Any) -> Any:
         if old_value is not None:
